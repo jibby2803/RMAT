@@ -1,2 +1,2 @@
-# OC4Robot
+# OC4VLA
 Object centric tool for VLA, robotics
