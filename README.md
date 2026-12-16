@@ -86,7 +86,7 @@ git submodule update --init --recursive
 **Option C: clone SAM2 manually** (for example, a copy of RMAT without git history)
 
 ```bash
-cd <repo-folder>
+cd RMAT
 git clone https://github.com/facebookresearch/sam2.git sam2
 git -C sam2 checkout 2b90b9f5ceec907a1c18123530e92e794ad901a4
 ```
