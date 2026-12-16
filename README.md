@@ -156,7 +156,7 @@ wget -P sam2_cpkt/checkpoints \
 The expected layout is:
 
 ```
-<repo root>/
+RMAT/
   sam2/                                   SAM2 code, git submodule (`uv pip install -e sam2`)
   sam2_cpkt/checkpoints/
     sam2.1_hiera_large.pt                 SAM2 weights
