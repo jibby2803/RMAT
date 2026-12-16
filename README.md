@@ -72,14 +72,14 @@ SAM2 ([facebookresearch/sam2](https://github.com/facebookresearch/sam2)) is a gi
 **Option A: clone RMAT and SAM2 together (recommended)**
 
 ```bash
-git clone --recurse-submodules <RMAT-repo-url>
-cd <repo-folder>
+git clone --recurse-submodules https://github.com/jibby2803/RMAT.git
+cd RMAT
 ```
 
 **Option B: RMAT is already cloned, but `sam2/` is empty**
 
 ```bash
-cd <repo-folder>
+cd RMAT
 git submodule update --init --recursive
 ```
 
