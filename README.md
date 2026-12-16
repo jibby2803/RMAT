@@ -1,4 +1,4 @@
-# RMAT: Robotic Manipulation Annotator Tool
+# RMAT: Robotic Manipulation Annotation Tool
 
 <table>
   <tr>
