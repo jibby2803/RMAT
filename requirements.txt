@@ -1,0 +1,15 @@
+# app env (.venv, python 3.10). SAM2 itself: uv pip install -e sam2
+openai
+pyyaml
+python-dotenv
+numpy
+opencv-python-headless
+pillow
+pycocotools
+torch
+torchvision
+hydra-core
+jupyterlab
+matplotlib
+gradio
+imageio-ffmpeg   

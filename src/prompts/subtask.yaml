@@ -1,0 +1,105 @@
+# subtask.yaml
+# Functions (4) + (5): subtask planning + atomic action types, with time segments.
+# One VLM call over the whole video. Placeholders: {task_description}, {duration}, {action_vocabulary}
+
+name: subtask_action
+version: 2
+
+sampling:
+  temperature: 0.0
+  top_p: 1.0
+  max_tokens: 3072
+
+response_format: json_object
+
+# null -> server default fps (see scripts/host_vlm.sh)
+media:
+  fps: null
+
+# allowed deviation (seconds) of the VLM segment boundaries in the strict parse;
+# outside of it the call is retried, then repaired by the lenient parser.
+time_tolerance: 1.0
+
+action_vocabulary:
+  - reach
+  - grasp
+  - lift
+  - move
+  - place
+  - release
+  - push
+  - pull
+  - rotate
+  - open
+  - close
+  - press
+  - insert
+  - pour
+  - wipe
+  - idle
+
+system_prompt: |
+  You are a precise temporal annotator for robot manipulation data.
+  You are given one video of a robot performing a task. You segment the video
+  into subtasks, and each subtask into atomic actions, with exact start and end
+  times in seconds.
+  You always answer with a single valid JSON object and nothing else:
+  no markdown, no code fences, no explanations outside the JSON.
+
+user_prompt: |
+  The video above is {duration} seconds long.
+  Task description: "{task_description}"
+
+  Step 1 - Subtasks: split the whole video into the ordered subtasks the robot
+  performs to accomplish the task. A subtask is a meaningful goal-level step
+  (e.g. "pick up the red cup", "place the cup on the plate").
+
+  Step 2 - Actions: split each subtask into atomic actions. Each action uses
+  exactly one verb from this vocabulary:
+  {action_vocabulary}
+
+  Rules:
+    - Times are in seconds, floats with one decimal, from 0.0 to {duration}.
+    - Subtasks must be in temporal order, non-overlapping, and together cover
+      the whole video: the first starts at 0.0, the last ends at {duration},
+      and each next subtask starts exactly where the previous one ends.
+    - Actions inside a subtask follow the same rule: ordered, non-overlapping,
+      covering the subtask fully, within the subtask boundaries.
+    - Place a boundary at the moment the new action/subtask visibly begins.
+    - "action" must be exactly one word from the vocabulary above. Do not
+      invent new verbs. Use "idle" when the robot is not doing anything
+      meaningful (waiting, static).
+    - "target" is the object being acted on, a short noun phrase consistent
+      with the task description. Use null if there is no target.
+    - "description" is one short sentence describing what the robot does.
+    - Only describe what is visible. Do not hallucinate steps that are not
+      shown, and do not skip steps that are shown.
+    - Keep subtasks coarse (typically 1 to 6) and actions fine-grained.
+
+  Return exactly this JSON structure:
+
+  {{
+    "subtasks": [
+      {{
+        "description": "<subtask in imperative form>",
+        "start_time": 0.0,
+        "end_time": 4.5,
+        "actions": [
+          {{
+            "action": "<one word from vocabulary>",
+            "target": "<object name or null>",
+            "description": "<short sentence>",
+            "start_time": 0.0,
+            "end_time": 2.0
+          }},
+          {{
+            "action": "<one word from vocabulary>",
+            "target": "<object name or null>",
+            "description": "<short sentence>",
+            "start_time": 2.0,
+            "end_time": 4.5
+          }}
+        ]
+      }}
+    ]
+  }}

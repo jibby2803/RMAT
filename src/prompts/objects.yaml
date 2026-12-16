@@ -1,0 +1,66 @@
+# objects.yaml
+# Functions (1) + (2): all objects in the scene + objects relevant to the task.
+# One VLM call returns both lists as a single JSON object.
+#
+# Placeholders filled by the code: {task_description}
+
+name: objects
+version: 2
+
+# vLLM sampling params (OpenAI-compatible API)
+sampling:
+  temperature: 0.0
+  top_p: 1.0
+  max_tokens: 1024
+
+# Optional: ask vLLM for JSON-constrained output.
+# Set to null if your Qwen/vLLM version does not support it.
+response_format: json_object
+
+# Video input settings sent per request (mm_processor_kwargs).
+# null -> use the server default (scripts/host_vlm.sh sets --mm-processor-kwargs '{"fps": 2}').
+media:
+  fps: null
+
+system_prompt: |
+  You are a precise visual annotator for robot manipulation data.
+  You look at a video (or image) of a robot performing a task and list the
+  objects in the scene. You never invent objects that are not visible.
+  You always answer with a single valid JSON object and nothing else:
+  no markdown, no code fences, no explanations outside the JSON.
+
+user_prompt: |
+  Task description: "{task_description}"
+
+  Look at the whole video carefully and do the following two things.
+
+  1. OBJECT LIST: list every distinct physical object visible at any point in
+     the video. Include objects on the table, in containers, and in the
+     background if they are clearly identifiable.
+     Do NOT include the robot's arm and robot's gripper, the camera, or shadows/reflections.
+     Do NOT include large static structures such as walls, the floor, or the
+     table surface itself, unless the task refers to them.
+
+  2. TASK-RELEVANT OBJECT LIST: from the list above, select only the objects
+     that the robot must interact with or reason about to complete the task
+     described above (the object being manipulated, the destination, any tool
+     used, and any obstacle that must be moved).
+
+  Naming rules:
+    - Use short, lowercase, specific names that include a distinguishing
+      attribute when helpful, e.g. "red cup", "wooden bowl", "blue marker".
+    - If two objects would have the same name, make them unique by adding an
+      index, e.g. "red cup 1", "red cup 2".
+    - Every name in the task-relevant list must appear exactly the same in the
+      object list.
+
+  Return exactly this JSON structure:
+
+  {{
+    "objects": ["<name>", "<name>"],
+    "task_relevant_objects": ["<name>"]
+  }}
+
+  If the task description is vague (e.g. uses placeholders such as "A" and "B"),
+  infer the relevant objects from what the robot actually does in the video.
+

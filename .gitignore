@@ -210,3 +210,15 @@ draft*
 *.log
 logs/
 *.out
+output/*
+
+.venv*
+sam2_cpkt/
+# frame cache for SAM2
+.cache/
+sample_data/uploads/
+.gradio
+examples/get_started.ipynb
+examples/test_sam2.ipynb
+examples/test.ipynb
+examples/test2.ipynb

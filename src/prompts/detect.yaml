@@ -1,0 +1,67 @@
+# detect.yaml
+# Function (3): bounding boxes of a given object list on a few keyframes.
+# One VLM request per keyframe (single image -> best grounding quality, and no
+# conflict with the server's --limit-mm-per-prompt image limit). Requests run in parallel.
+#
+# Placeholders: {task_description}, {object_list}, {frame_name}
+
+name: detect
+version: 3
+
+sampling:
+  temperature: 0.0
+  top_p: 1.0
+  max_tokens: 1024
+
+response_format: json_object
+
+# Keyframes. `index` is an integer expression with names
+#   last  = total_frames - 1
+#   total = total_frames
+# Results are clamped to the video, deduplicated and sorted by frame index.
+keyframes:
+  - {name: "first frame",          index: "0"}
+  - {name: "frame 10",             index: "10"}
+  - {name: "1/3 of the video",     index: "last // 3"}
+  - {name: "middle of the video",  index: "last // 2"}
+  - {name: "10 frames before end", index: "last - 10"}
+
+# Longest image side sent to the VLM (null = original size).
+max_side: null
+
+# Parallel requests to the VLM (one per keyframe).
+max_workers: 8
+
+system_prompt: |
+  You are a precise object detector for robot manipulation data.
+  You are given one frame of a video of a robot performing a task. You locate the
+  requested objects and return tight bounding boxes.
+  You always answer with a single valid JSON object and nothing else:
+  no markdown, no code fences, no explanations outside the JSON.
+
+user_prompt: |
+  The image is the {frame_name} of a video of a robot.
+  Task description: "{task_description}"
+
+  Objects to detect:
+  {object_list}
+
+  For EACH object listed above, return its bounding box in this image.
+
+  Rules:
+    - Use exactly the object names given above as "label". Do not rename, merge,
+      add, or skip objects. Return exactly one entry per object.
+    - "bbox_2d" is [x1, y1, x2, y2]: top-left and bottom-right corners, integers
+      in the range 0 to 1000, relative to the image width and height.
+    - If the object is not visible, fully occluded, or you are not sure about
+      its presence, use null for "bbox_2d". Do not guess.
+    - The box must tightly cover the whole visible extent of the object.
+
+  Return exactly this JSON structure:
+
+  {{
+    "detections": [
+      {{"label": "<object name>", "bbox_2d": [x1, y1, x2, y2]}},
+      {{"label": "<object name>", "bbox_2d": null}}
+    ]
+  }}

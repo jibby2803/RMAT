@@ -1,0 +1,5 @@
+vllm
+bitsandbytes>=0.46.1
+huggingface_hub[cli]
+vllm-bnb-plugin
+llmcompressor
